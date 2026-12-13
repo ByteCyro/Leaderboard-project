@@ -83,7 +83,11 @@ export async function fixtureApplication(options = {}) {
   const config = providerConfig(options.env || {}, {
     payments: options.checkoutEnabled === true,
   });
-  const key = (options.dataDir || randomUUID()) + ":" + databaseSchema(config);
+  const directory = options.dataDir || options.env?.SPOTLIGHT_DATA_DIR;
+  // Preserve explicit restart identities, but give each in-memory app its own schema.
+  const identity =
+    !directory || directory === ":memory:" ? randomUUID() : directory;
+  const key = identity + ":" + databaseSchema(config);
   const db = await fixtureDatabase(key);
   if (!media.has(key)) media.set(key, fixtureStorage());
   let app;

@@ -128,7 +128,7 @@ BEGIN
       admin BIGINT NOT NULL, mfa_at BIGINT
     );
     CREATE INDEX IF NOT EXISTS session_expiry ON sessions(expires);
-    CREATE INDEX IF NOT EXISTS session_user ON sessions(user_id);
+    CREATE INDEX IF NOT EXISTS "session_user" ON sessions(user_id);
     CREATE TABLE IF NOT EXISTS devices (hash TEXT PRIMARY KEY, user_id TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS avatars (id TEXT PRIMARY KEY, storage_url TEXT NOT NULL UNIQUE, byte_size BIGINT NOT NULL CHECK (byte_size > 0));
     CREATE TABLE IF NOT EXISTS account_settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);

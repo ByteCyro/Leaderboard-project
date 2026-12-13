@@ -87,7 +87,13 @@ export function createDatabase(
 
   async function use(work) {
     const existing = context.getStore();
-    if (existing) return work(existing.client);
+    if (existing) {
+      if (existing.closed) throw new Error("The database transaction has ended.");
+      // A transaction owns one connection; Promise.all callers must queue on it.
+      const result = existing.pending.then(() => work(existing.client));
+      existing.pending = result.catch(() => {});
+      return result;
+    }
     const client = await pool.connect();
     try {
       if (!configured.has(client)) {
@@ -112,7 +118,12 @@ export function createDatabase(
       await client.query(
         readOnly ? "BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY" : "BEGIN",
       );
-      const state = { client, rollbacks: [] };
+      const state = {
+        client,
+        rollbacks: [],
+        pending: Promise.resolve(),
+        closed: false,
+      };
       try {
         if (lock)
           await client.query(
@@ -120,21 +131,32 @@ export function createDatabase(
             [schema + ":" + lock],
           );
         const result = await context.run(state, work);
+        state.closed = true;
+        await state.pending;
         await client.query("COMMIT");
         return result;
       } catch (error) {
+        state.closed = true;
+        // Promise.all can reject while other queries are still waiting to run.
+        await state.pending;
         try {
           await client.query("ROLLBACK");
         } catch {
           /* pg discards broken connections. */
         }
         // Use this client's autocommit connection for cleanup without exhausting the pool.
-        await context.run(state, async () => {
-          for (const cleanup of state.rollbacks)
-            await cleanup().catch(() =>
-              log(logger, "error", "media_rollback_cleanup_failed"),
-            );
-        });
+        state.closed = false;
+        try {
+          await context.run(state, async () => {
+            for (const cleanup of state.rollbacks)
+              await cleanup().catch(() =>
+                log(logger, "error", "media_rollback_cleanup_failed"),
+              );
+          });
+        } finally {
+          state.closed = true;
+          await state.pending;
+        }
         throw error;
       }
     });

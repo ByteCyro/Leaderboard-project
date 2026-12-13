@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { setImmediate } from "node:timers/promises";
 import {
   createDatabase,
   databaseSchema,
@@ -10,17 +11,31 @@ import { providerConfig } from "../server/providers.mjs";
 import { clientAddress } from "../server/http.mjs";
 import { cleanAvatar } from "../server/store.mjs";
 
-function transport() {
+function transport({ failSql } = {}) {
   const calls = [];
   const clients = [];
+  let active = 0;
+  let maxActive = 0;
   const pool = {
     connect: async () => {
+      let busy = false;
       const client = {
         query: async (sql, values) => {
+          assert.equal(busy, false, "queries on one client must never overlap");
+          busy = true;
+          maxActive = Math.max(maxActive, ++active);
           calls.push({ client, sql, values });
-          return { rows: [{ id: 42 }], rowCount: 1 };
+          try {
+            await setImmediate();
+            if (sql === failSql) throw new Error("reject mutation");
+            return { rows: [{ id: 42 }], rowCount: 1 };
+          } finally {
+            busy = false;
+            active--;
+          }
         },
         release() {
+          assert.equal(busy, false, "release must wait for pending queries");
           calls.push({ client, sql: "release" });
         },
       };
@@ -28,7 +43,14 @@ function transport() {
       return client;
     },
   };
-  return { pool, calls, clients };
+  return {
+    pool,
+    calls,
+    clients,
+    get maxActive() {
+      return maxActive;
+    },
+  };
 }
 
 test("Postgres transactions retain one connection across awaits and nested operations", async () => {
@@ -40,7 +62,10 @@ test("Postgres transactions retain one connection across awaits and nested opera
       await db.query("SELECT $1", "private-value");
       gate.resolve();
       await Promise.resolve();
-      await db.transaction(() => db.query("SELECT $1", 7));
+      await Promise.all([
+        db.transaction(() => db.query("SELECT $1", 7)),
+        db.query("SELECT $1", 8),
+      ]);
       return 5;
     },
     { lock: "board" },
@@ -49,9 +74,10 @@ test("Postgres transactions retain one connection across awaits and nested opera
   await db.query("SELECT $1", "independent");
   assert.equal(await first, 5);
   const inside = wire.calls.filter(
-    (c) => c.values?.[0] === 7 || c.values?.[0] === "private-value",
+    (c) => [7, 8, "private-value"].includes(c.values?.[0]),
   );
-  assert.equal(inside[0].client, inside[1].client);
+  assert.equal(inside.length, 3);
+  assert.ok(inside.every((call) => call.client === inside[0].client));
   assert.notEqual(
     inside[0].client,
     wire.calls.find((c) => c.values?.[0] === "independent").client,
@@ -59,16 +85,22 @@ test("Postgres transactions retain one connection across awaits and nested opera
   assert.equal(wire.calls.filter((c) => c.sql === "BEGIN").length, 1);
   assert.equal(wire.calls.filter((c) => c.sql === "COMMIT").length, 1);
   assert.equal(wire.calls.filter((c) => c.sql === "release").length, 2);
+  assert.equal(wire.maxActive, 2, "separate pooled clients can run in parallel");
 });
 
 test("a rolled-back upload schedules cleanup on the same available connection", async () => {
-  const wire = transport();
+  const wire = transport({ failSql: "SELECT fail" });
   const db = createDatabase({}, { pool: wire.pool, schema: "test_board" });
   await assert.rejects(
     db.transaction(async () => {
-      db.onRollback(() => db.query("INSERT cleanup VALUES($1)", "object-key"));
+      db.onRollback(() =>
+        Promise.all([
+          db.query("INSERT cleanup VALUES($1)", "object-key"),
+          db.query("INSERT cleanup VALUES($1)", "other-object-key"),
+        ]),
+      );
       await db.query("INSERT media VALUES($1)", "metadata");
-      throw new Error("reject mutation");
+      await Promise.all([db.query("SELECT fail"), db.query("SELECT pending")]);
     }),
     /reject mutation/,
   );
@@ -77,6 +109,14 @@ test("a rolled-back upload schedules cleanup on the same available connection", 
     c.sql.startsWith("INSERT cleanup"),
   );
   assert.ok(rollback < cleanup);
+  const pending = wire.calls.findIndex((c) => c.sql === "SELECT pending");
+  assert.ok(pending >= 0 && pending < rollback);
+  assert.equal(wire.calls.filter((c) => c.sql === "COMMIT").length, 0);
+  assert.equal(wire.calls.at(-1).sql, "release");
+  assert.equal(
+    wire.calls.filter((c) => c.sql.startsWith("INSERT cleanup")).length,
+    2,
+  );
   assert.equal(wire.clients.length, 1);
   assert.throws(() => db.onRollback(() => {}), /require a transaction/);
 });
