@@ -1,0 +1,37 @@
+services:
+  - type: web
+    name: upes-spotlight
+    runtime: node
+    plan: free
+    buildCommand: npm install --omit=dev
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: 22.16.0
+      - key: NODE_ENV
+        value: production
+      - key: SPOTLIGHT_HOST
+        value: 0.0.0.0
+      - key: SPOTLIGHT_TRUSTED_PROXY_HOPS
+        value: "1"
+      - key: SPOTLIGHT_SEED_DEMO
+        value: "0"
+      - key: APP_ORIGIN
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_CA_CERT
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: SUPABASE_STORAGE_BUCKET
+        value: spotlight-media
+      - key: ADMIN_USER_IDS
+        sync: false
+      - key: SPOTLIGHT_MFA_KEY
+        sync: false

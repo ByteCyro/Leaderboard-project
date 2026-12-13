@@ -1,0 +1,31 @@
+{
+  "name": "upes-spotlight",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.16.0"
+  },
+  "scripts": {
+    "dev": "node server/start.mjs",
+    "start": "node server/start.mjs",
+    "test": "node --test test/*.test.mjs",
+    "admin:reset-mfa": "node server/admin-recovery.mjs",
+    "build:crystal": "esbuild artwork/crystal-scene.js --bundle --minify --format=esm --legal-comments=eof --outfile=public/crystal-art.js",
+    "dev:next": "next dev",
+    "build": "next build",
+    "start:next": "next start",
+    "db:check": "node server/check-database.mjs",
+    "db:import-sqlite": "node server/migrate-sqlite.mjs"
+  },
+  "dependencies": {
+    "next": "^16.1.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "three": "0.185.1"
+  }
+}

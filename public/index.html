@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en-IN" data-motion="off">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d0a12">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Explore the UPES student leaderboard, share your profile and climb the rankings with XP.">
+  <title>Spotlight — UPES campus leaderboard</title>
+  <link rel="icon" href="/art/mark.png" type="image/png">
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/theme.css">
+  <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/xp.css">
+  <link rel="stylesheet" href="/pages.css">
+  <link rel="stylesheet" href="/cosmetics.css">
+  <link rel="stylesheet" href="/sculpture.css">
+  <link rel="stylesheet" href="/motion.css">
+  <link rel="stylesheet" href="/flows.css">
+  <link rel="stylesheet" href="/extras.css">
+  <link rel="stylesheet" href="/admin.css">
+  <link rel="modulepreload" href="/board.js">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to content</a>
+  <span id="route-status" class="sr-only" role="status" aria-atomic="true"></span>
+  <div id="app">
+    <header class="loading-mast" aria-hidden="true"><div class="page-width"><i class="sk-block sk-brand"></i><i class="sk-block sk-account"></i></div></header>
+    <main id="main-content" class="page-width route-skeleton" data-layout="home" aria-label="Loading the campus board" tabindex="-1">
+      <div aria-hidden="true" class="sk-intro">
+        <div class="sk-copy"><i class="sk-block sk-location"></i><i class="sk-block sk-title"></i><i class="sk-block sk-title sk-title-short"></i><i class="sk-block sk-description"></i><i class="sk-block sk-action"></i></div>
+        <div class="sk-block sk-art"><span></span></div>
+      </div>
+      <div aria-hidden="true" class="sk-list"><i class="sk-block sk-list-title"></i><div class="sk-row"><i></i><b></b><span></span></div><div class="sk-row"><i></i><b></b><span></span></div><div class="sk-row"><i></i><b></b><span></span></div></div>
+    </main>
+  </div>
+  <dialog id="flow-dialog"></dialog>
+  <script type="module" src="/app.js"></script>
+  <noscript>Enable JavaScript to open the campus board and its profiles.</noscript>
+</body>
+</html>

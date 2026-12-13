@@ -1,0 +1,60 @@
+/* The placeholders occupy the same regions as each view while its request is in flight. */
+.loading-mast { border-bottom: 1px solid var(--line); }
+.loading-mast > div { height: 74px; display: flex; align-items: center; justify-content: space-between; }
+.sk-block, .sk-row > * { display: block; position: relative; isolation: isolate; overflow: hidden; background: var(--raised); border-radius: 3px; }
+.sk-brand { width: 138px; height: 32px; }
+.sk-account { width: 78px; height: 36px; }
+.route-skeleton { padding-block: clamp(24px,5vw,76px); }
+.sk-intro { display: grid; grid-template-columns: minmax(0,.9fr) minmax(0,1.1fr); align-items: center; gap: 6%; }
+.sk-copy { padding-block: 25px; }
+.sk-location { width: 85px; height: 10px; margin-bottom: 31px; }
+.sk-title { height: clamp(38px,5.6vw,84px); width: 84%; margin: 7px 0; }
+.sk-title-short { width: 97%; background: var(--tint); }
+.sk-description { width: 73%; height: 15px; margin-block: 25px; }
+.sk-action { width: 142px; height: 44px; border-radius: 24px; }
+.sk-art { aspect-ratio: 4/3; width: 100%; min-height: 120px; background: radial-gradient(ellipse at center,var(--raised),var(--surface) 65%,var(--stage-edge)); }
+.sk-art span { position: absolute; inset: 28% 34%; border-radius: 50%; background: radial-gradient(ellipse at 50% 50%,var(--tint-glow),var(--tint) 40%,transparent 76%); }
+.sk-list { width: min(100%,800px); margin-top: clamp(24px,5vw,72px); }
+.sk-list-title { width: 34%; height: 31px; margin-bottom: 22px; }
+.sk-row { display: flex; align-items: center; gap: 15px; height: 66px; border-top: 1px solid var(--line); }
+.sk-row i { width: 32px; height: 32px; border-radius: 50%; }
+.sk-row b { width: 31%; height: 12px; }
+.sk-row span { width: 47px; height: 12px; margin-left: auto; }
+.route-skeleton:not([data-layout="home"], [data-layout="profile"]) :is(.sk-art,.sk-title-short),.route-skeleton[data-layout="profile"] .sk-list { display: none; }
+.route-skeleton:not([data-layout="home"], [data-layout="profile"]) .sk-intro { display: block; max-width: 650px; }
+.route-skeleton:not([data-layout="home"], [data-layout="profile"]) .sk-list { width: 100%; margin-top: 24px; }
+.route-skeleton[data-layout="profile"] .sk-intro { display: flex; flex-direction: column-reverse; width: min(100%,790px); margin: 0 auto; }
+.route-skeleton[data-layout="profile"] .sk-art { aspect-ratio: 3.5; }
+.route-skeleton[data-layout="profile"] .sk-copy { align-self: start; width: 70%; }
+#app[aria-busy="true"] { cursor: progress; }
+.hero .hero-text { transform: translateY(var(--hero-drift,0)); }
+@media (max-width:1000px) {
+  .loading-mast > div { height:64px; }
+  .sk-account { width:34px; height:34px; border-radius:50%; }
+}
+@media(max-width:720px) {
+  .sk-intro { grid-template-columns: 1fr; gap: 20px; }
+  .sk-copy { width: min(94%,440px); padding-block: 7px; }
+  .sk-title { width: 74%; }
+  .sk-title-short { width: 90%; }
+  .sk-location { margin-bottom: 16px; }
+  .sk-art { max-height: 310px; }
+  .sk-description { margin-block: 15px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion="on"] :is(.sk-block,.sk-row b)::after { content:""; position:absolute; inset:0; background:linear-gradient(100deg,transparent 24%,#ffffff0a 49%,transparent 76%); transform:translateX(-100%); animation:sk-light 1.6s ease-in-out infinite; }
+  @keyframes sk-light { to { transform: translateX(100%); } }
+  :root { view-transition-name: none; }
+  html[data-motion="on"] #main-content { view-transition-name: spotlight-page; }
+  ::view-transition-old(spotlight-page) { animation: spotlight-leave 150ms ease-in both; }
+  ::view-transition-new(spotlight-page) { animation: spotlight-enter 270ms cubic-bezier(.16,.72,.2,1) both; }
+  ::view-transition-group(spotlight-portrait) { animation-duration: 320ms; animation-timing-function: cubic-bezier(.2,.78,.24,1); }
+  ::view-transition-image-pair(spotlight-portrait) { isolation: isolate; overflow: hidden; border-radius: 50%; }
+  @keyframes spotlight-leave { to { opacity: 0; transform: translateY(-6px); } }
+  @keyframes spotlight-enter { from { opacity: 0; transform: translateY(10px); } }
+}
+html[data-motion="off"] .hero .hero-text { transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  :root { view-transition-name: none; scroll-behavior: auto; }
+  .hero .hero-text { transform: none; }
+}

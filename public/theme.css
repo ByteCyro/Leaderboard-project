@@ -1,0 +1,90 @@
+:root {
+  --paper: #0d0a12;
+  --surface: #171220;
+  --raised: #211a2c;
+  --ink: #f6f1ff;
+  --muted: #b2a9c1;
+  --dim: #a396b3;
+  --line: #342840;
+  --fine-line: #281f32;
+  --line-strong: #534461;
+  --accent: #b68bff;
+  --bright: #d4b8ff;
+  --white: #fcf7ff;
+  --focus-ring: #d9b9ff;
+  --accent-ink: #170f23;
+  --accent-hover: #d3b4ff;
+  --accent-halo: color-mix(in srgb, var(--accent) 25%, transparent);
+  --featured-edge: #8a5ac0;
+  --tint: #281a39;
+  --tint-edge: #5a4073;
+  --tint-glow: #503477;
+  --hero-glow: #6f3ad436;
+  --field: #15101d;
+  --stage-panel: #130d1b;
+  --stage-center: #302044;
+  --stage-mid: #171020;
+  --stage-edge: #110c17;
+  --crystal-filter: none;
+  --crystal-gradient: conic-gradient(from 41deg at 49% 56%, #b88dfa 0 17%, #663899 17% 33%, #a06dde 33% 52%, #debdff 52% 72%, #af7cec 72% 88%, #f3e4ff 88%);
+}
+
+:root[data-theme="ascent"] {
+  --paper: #0b0d0a;
+  --surface: #11140f;
+  --raised: #1c2216;
+  --ink: #f1f2e9;
+  --muted: #aab09f;
+  --dim: #959d89;
+  --line: #30382a;
+  --fine-line: #242b20;
+  --line-strong: #4c583e;
+  --accent: #d5ff48;
+  --bright: #e2ff85;
+  --white: #f8faee;
+  --focus-ring: #e2ff85;
+  --accent-ink: #181d0c;
+  --accent-hover: #e2ff85;
+  --featured-edge: #749536;
+  --tint: #222b13;
+  --tint-edge: #46582a;
+  --tint-glow: #384b19;
+  --hero-glow: #86ac272e;
+  --field: #10130d;
+  --stage-panel: #0f130c;
+  --stage-center: #273416;
+  --stage-mid: #151d0e;
+  --stage-edge: #0c1009;
+  --crystal-filter: hue-rotate(166deg) saturate(1.2);
+  --crystal-gradient: conic-gradient(from 41deg at 49% 56%, #c1ec53 0 17%, #4e6a20 17% 33%, #93b73c 33% 52%, #e1fa97 52% 72%, #aac94a 72% 88%, #f0ffd2 88%);
+}
+
+:root[data-theme="mono"] {
+  --paper: #0b0b0b;
+  --surface: #151515;
+  --raised: #212121;
+  --ink: #f5f5f5;
+  --muted: #b8b8b8;
+  --dim: #a1a1a1;
+  --line: #363636;
+  --fine-line: #282828;
+  --line-strong: #555;
+  --accent: #fff;
+  --bright: #ededed;
+  --white: #fff;
+  --focus-ring: #fff;
+  --accent-ink: #141414;
+  --accent-hover: #ddd;
+  --featured-edge: #777;
+  --tint: #272727;
+  --tint-edge: #565656;
+  --tint-glow: #444;
+  --hero-glow: #ffffff1a;
+  --field: #121212;
+  --stage-panel: #111;
+  --stage-center: #2c2c2c;
+  --stage-mid: #181818;
+  --stage-edge: #0e0e0e;
+  --crystal-filter: grayscale(1);
+  --crystal-gradient: conic-gradient(from 41deg at 49% 56%, #bdbdbd 0 17%, #585858 17% 33%, #949494 33% 52%, #e3e3e3 52% 72%, #ababab 72% 88%, #fff 88%);
+}

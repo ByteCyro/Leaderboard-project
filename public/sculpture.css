@@ -1,0 +1,47 @@
+.sculpture-stage {
+  position: relative;
+  isolation: isolate;
+}
+.sculpture-stage .sculpture-poster,
+.sculpture-stage .sculpture-canvas {
+  position: absolute;
+  display: block;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+  filter: var(--crystal-filter);
+}
+.sculpture-stage .sculpture-canvas { opacity: 0; }
+.sculpture-stage.sculpture-live .sculpture-canvas { opacity: 1; }
+.sculpture-stage.sculpture-live .sculpture-poster { opacity: 0; }
+.sculpture-turn { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion="on"] .sculpture-live { cursor: grab; touch-action: pan-y pinch-zoom; }
+  html[data-motion="on"] .sculpture-live[data-dragging] { cursor: grabbing; }
+  html[data-motion="on"] .sculpture-live .sculpture-turn {
+    display: inline-flex;
+    position: absolute;
+    right: 20px;
+    bottom: 2px;
+    align-items: center;
+    gap: 5px;
+    min-height: 38px;
+    padding: 0 7px;
+    background: transparent;
+    color: var(--muted);
+    font: 500 11px/1 var(--mono);
+  }
+  .sculpture-turn > span { color: var(--bright); font: 18px/1 var(--sans); transition: transform .28s var(--ease); }
+  .sculpture-turn:is(:hover,:focus-visible) > span { transform: rotate(45deg); }
+  html[data-motion="on"] .sculpture-turn:is(:hover,:focus-visible) { color: var(--ink); }
+  @media (pointer: coarse) {
+    html[data-motion="on"] .sculpture-live .sculpture-turn { min-height: 44px; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sculpture-stage.sculpture-live .sculpture-canvas { opacity: 0; }
+  .sculpture-stage.sculpture-live .sculpture-poster { opacity: 1; }
+}

@@ -1,0 +1,63 @@
+name: Encrypted Spotlight backup
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 2 * * *"
+permissions:
+  contents: read
+concurrency:
+  group: spotlight-backup
+  cancel-in-progress: false
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+      DATABASE_CA_CERT: ${{ secrets.BACKUP_DATABASE_CA_CERT }}
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      SUPABASE_STORAGE_BUCKET: ${{ secrets.SUPABASE_STORAGE_BUCKET }}
+      BACKUP_AGE_RECIPIENT: ${{ secrets.BACKUP_AGE_RECIPIENT }}
+      BACKUP_S3_URI: ${{ secrets.BACKUP_S3_URI }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: ${{ secrets.AWS_REGION }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Require backup configuration
+        shell: bash
+        run: |
+          set -euo pipefail
+          for required in DATABASE_URL SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY SUPABASE_STORAGE_BUCKET BACKUP_AGE_RECIPIENT BACKUP_S3_URI AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_DEFAULT_REGION; do
+            test -n "${!required}" || { echo "Missing backup setting: $required"; exit 1; }
+          done
+          sudo apt-get update -qq
+          sudo apt-get install -y age
+          mkdir -m 700 backup backup-tls
+      - name: Export PostgreSQL with verified TLS
+        shell: bash
+        run: |
+          set -euo pipefail
+          if test -n "$DATABASE_CA_CERT"; then
+            printf '%b\n' "$DATABASE_CA_CERT" > backup-tls/root.crt
+            chmod 600 backup-tls/root.crt
+            export PGSSLROOTCERT=/tls/root.crt
+          else
+            export PGSSLROOTCERT=system
+          fi
+          export PGSSLMODE=verify-full
+          export DATABASE_URL="$(python3 -c 'import os,urllib.parse; u=urllib.parse.urlsplit(os.environ["DATABASE_URL"]); q=[(k,v) for k,v in urllib.parse.parse_qsl(u.query) if not k.startswith("ssl")]; print(urllib.parse.urlunsplit(u._replace(query=urllib.parse.urlencode(q))))')"
+          docker run --rm -v "$PWD/backup-tls:/tls:ro" -e DATABASE_URL -e PGSSLMODE -e PGSSLROOTCERT postgres:18 sh -c 'exec pg_dump --dbname="$DATABASE_URL" --format=custom --no-owner --no-privileges --schema=spotlight --schema=spotlight_practice --schema=spotlight_google_practice --schema=spotlight_checkout_test --schema=spotlight_preview' > backup/database.dump
+          test -s backup/database.dump
+      - name: Export private Storage objects
+        run: python3 scripts/backup-storage.py backup/media
+      - name: Encrypt and upload to off-host storage
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive_name="$(date -u +%Y-%m-%dT%H-%M-%SZ).tar.age"
+          tar -C backup -cf - . | age -r "$BACKUP_AGE_RECIPIENT" | aws s3 cp - "${BACKUP_S3_URI%/}/$archive_name" --only-show-errors
+      - name: Remove runner plaintext
+        if: always()
+        run: rm -rf backup backup-tls

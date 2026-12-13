@@ -1,0 +1,20 @@
+// Fictional students and their starting XP for the local demo.
+export const demoStudents = [
+  { handle: 'dev', name: 'Dev Kapoor', course: 'Computer Science', bio: 'Building a timetable app with my batch.', xp: 1000, minutesAgo: 4300 },
+  { handle: 'kiara', name: 'Kiara Sethi', course: 'Design', bio: 'Sketchbooks and studio sessions.', xp: 900, minutesAgo: 4220 },
+  { handle: 'rohan', name: 'Rohan Batra', course: 'Mechanical Engineering', bio: 'Making things that move.', xp: 800, minutesAgo: 4110 },
+  { handle: 'tara', name: 'Tara Iyer', course: 'Media', bio: 'The next campus short film starts here.', xp: 700, minutesAgo: 3950 },
+  { handle: 'ved', name: 'Ved Khanna', course: 'Computer Science', bio: 'Learning one new riff every week.', xp: 600, minutesAgo: 3820 },
+  { handle: 'isha', name: 'Isha Nair', course: 'Design', bio: 'An illustrated field guide to life on campus.', xp: 565, minutesAgo: 3690 },
+  { handle: 'zoya', name: 'Zoya Mir', course: 'Business', bio: 'Weekends are for the debate society.', xp: 410, minutesAgo: 3580 },
+  { handle: 'neel', name: 'Neel Joshi', course: 'Computer Science', bio: 'Looking for a doubles partner.', xp: 330, minutesAgo: 3450 },
+  { handle: 'diya', name: 'Diya Anand', course: 'Law', bio: 'Reading and climbing in equal measure.', xp: 230, minutesAgo: 3270 },
+  { handle: 'aryan', name: 'Aryan Bose', course: 'Aerospace Engineering', bio: 'Usually at the robotics lab.', xp: 100, minutesAgo: 3100 },
+  { handle: 'aarav', name: 'Aarav Malhotra', course: 'Computer Science', bio: 'Prototyping a better campus bus tracker.', xp: 850, minutesAgo: 1620 },
+  { handle: 'mira', name: 'Mira Das', course: 'Design', bio: 'Ceramics and small-batch prints.', xp: 520, minutesAgo: 1490 },
+  { handle: 'rehan', name: 'Rehan Ali', course: 'Business', bio: 'Running the next five kilometres.', slogan: 'See you at the track.', xp: 630, minutesAgo: 920 },
+  { handle: 'anika', name: 'Anika Sen', course: 'Media', bio: 'Making a photo zine with friends.', slogan: 'New pages from the studio.', xp: 450, minutesAgo: 610 },
+  { handle: 'meera', name: 'Meera Shah', course: 'Design', bio: 'Illustration, lettering and late studio nights.', slogan: 'Posters from our latest studio session.', xp: 1980, minutesAgo: 210 },
+  { handle: 'kabir', name: 'Kabir Mehta', course: 'Computer Science', bio: 'Code, coffee and a borrowed guitar.', slogan: 'Shipping our hackathon demo this week.', xp: 2150, minutesAgo: 58 },
+  { handle: 'aanya', name: 'Aanya Rao', course: 'Media', bio: 'Campus photographer chasing the last of the evening light.', slogan: 'Golden hour looks better in the hills.', xp: 2480, minutesAgo: 14 },
+];
