@@ -47,29 +47,25 @@ export function createDatabase(
     }
     if (!["postgres:", "postgresql:"].includes(connection.protocol))
       throw new Error("DATABASE_URL must be a PostgreSQL connection string.");
-    const hosted =
-      env.APP_ORIGIN && !loopbackHost(new URL(env.APP_ORIGIN).hostname);
-    const production =
-      env.NODE_ENV === "production" || Boolean(env.RENDER || hosted);
-    const ssl = production
-      ? {
-          rejectUnauthorized: true,
-          ...(env.DATABASE_CA_CERT
-            ? { ca: env.DATABASE_CA_CERT.replace(/\\n/g, "\n") }
-            : {}),
-        }
-      : undefined;
-    if (production) {
-      for (const option of [
-        "ssl",
-        "sslmode",
-        "sslcert",
-        "sslrootcert",
-        "sslkey",
-        "uselibpqcompat",
-      ])
-        connection.searchParams.delete(option);
-    }
+    const remote = !loopbackHost(connection.hostname);
+    const ca = env.DATABASE_CA_CERT?.trim().replace(/\\n/g, "\n");
+    // Remote pools use TLS; a supplied CA also enables certificate verification.
+    const ssl = remote
+      ? ca
+        ? { rejectUnauthorized: true, ca }
+        : { rejectUnauthorized: false }
+      : false;
+    // pg connection-string SSL options would replace the explicit settings above.
+    for (const option of [
+      "ssl",
+      "sslmode",
+      "sslcert",
+      "sslrootcert",
+      "sslkey",
+      "sslnegotiation",
+      "uselibpqcompat",
+    ])
+      connection.searchParams.delete(option);
     pool = new pg.Pool({
       connectionString: connection.href,
       ssl,
